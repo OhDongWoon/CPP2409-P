@@ -10,11 +10,20 @@ Enemy::Enemy(float x, float y, float left, float right, bool strong)
     patrolRight = right;
 
     this->strong = strong;
+
+    if (strong)
+    {
+        hp = 60;
+    }
 }
 
 // 몬스터가 왼쪽 오른쪽으로 왔다갔다 움직임
 void Enemy::Update(float deltaTime)
 {
+    if (!IsAlive())
+    {
+        return;
+    }
     if (movingRight)
     {
         x += moveSpeed * deltaTime;
@@ -40,10 +49,15 @@ void Enemy::Update(float deltaTime)
 
 void Enemy::Draw() const
 {
-    Color bodyColor = RED ; 
+    if (!IsAlive())
+    {
+        return;
+    }
+    Color bodyColor = RED;
 
-    if(strong) {
-        bodyColor = PURPLE ; 
+    if (strong)
+    {
+        bodyColor = PURPLE;
     }
 
     Rectangle body = {x, y, enemyWidth, enemyHeight};
@@ -55,9 +69,34 @@ Rectangle Enemy::GetBounds() const
     return {x, y, enemyWidth, enemyHeight};
 }
 
-int Enemy::GetContactDamage() const {
-    if (strong) {
-        return 20 ; 
+int Enemy::GetContactDamage() const
+{
+    if (strong)
+    {
+        return 20;
     }
-    return 10 ; 
+    return 10;
+}
+
+bool Enemy::IsAlive() const
+{
+    return hp > 0;
+}
+
+void Enemy::TakeDamage(int amount, int attackNumber)
+{
+    // 죽었거나 같은 공격으로 이미 피해를 받았다면 종료
+    if (!IsAlive() || amount <= 0 ||
+        lastHitAttackNumber == attackNumber)
+    {
+        return;
+    }
+
+    lastHitAttackNumber = attackNumber;
+    hp -= amount;
+
+    if (hp < 0)
+    {
+        hp = 0;
+    }
 }

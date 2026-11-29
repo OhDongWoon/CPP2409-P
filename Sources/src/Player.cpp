@@ -7,7 +7,9 @@
 void Player::Update(float deltaTime, const World &world)
 {
     invincibleTime = std::max(0.0f, invincibleTime - deltaTime); // 남은 무적 시간을 줄이되 0 아래로 내려가지 않도록 한다
-    const float oldX = playerX;                                  // 방향키 처리 전의 x좌표
+    // 공격 표시 시간 감소
+    attackTime = std::max(0.0f, attackTime - deltaTime);
+    const float oldX = playerX; // 방향키 처리 전의 x좌표
 
     // 키 입력에 따른 위치 변경과 방향 전환
     // IsKeyDown : 키를 누르고 있는 동안 계속 true 반환
@@ -39,6 +41,14 @@ void Player::Update(float deltaTime, const World &world)
     }
     // 장애물 충돌
     playerX = world.ResolvePlayerX(oldX, playerX, playerY, playerWidth, playerHeight);
+
+    // C입력 -> 공격
+    if (IsKeyPressed(KEY_C) && attackTime <= 0.0f && hp > 0)
+    {
+        attackTime = attackDuration;
+        attackFacingRight = facingRight;
+        attackNumber++;
+    }
 
     // 점프 구현
     // 바닥에 있을 때 Space를 누르면 점프
@@ -109,6 +119,11 @@ void Player::Draw() const
     int eyeX = static_cast<int>(playerX) + (facingRight ? 28 : 4);
 
     DrawRectangle(eyeX, static_cast<int>(playerY) + 12, 8, 8, WHITE);
+
+    if (IsAttacking())
+    {
+        DrawRectangleRec(GetAttackBounds(), YELLOW);
+    }
 }
 
 int Player::GetHP() const
@@ -132,4 +147,29 @@ void Player::TakeDamage(int amount)
 Rectangle Player::GetBounds() const
 {
     return {playerX, playerY, playerWidth, playerHeight};
+}
+
+// 공격
+bool Player::IsAttacking() const
+{
+    return attackTime > 0.0f && hp > 0;
+}
+
+Rectangle Player::GetAttackBounds() const
+{
+    float attackX = playerX + playerWidth;
+
+    if (!attackFacingRight)
+    {
+        attackX = playerX - attackWidth;
+    }
+
+    float attackY = playerY + (playerHeight - attackHeight) / 2.0f;
+
+    return {attackX, attackY, attackWidth, attackHeight};
+}
+
+int Player::GetAttackNumber() const
+{
+    return attackNumber;
 }

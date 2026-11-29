@@ -18,12 +18,12 @@ int main()
     World world;
     // 몬스터 4마리 생성
     Enemy enemies[] = {
-        {650.0f, 390.0f, 600.0f, 660.0f , false},
-        {950.0f, 390.0f, 850.0f, 980.0f , true}, // 강화
-        {1550.0f, 390.0f, 1450.0f, 1600.0f , false},
-        {1800.0f, 390.0f, 1680.0f, 1860.0f , true} // 강화
+        {650.0f, 390.0f, 600.0f, 660.0f, false},
+        {950.0f, 390.0f, 850.0f, 980.0f, true}, // 강화
+        {1550.0f, 390.0f, 1450.0f, 1600.0f, false},
+        {1800.0f, 390.0f, 1680.0f, 1860.0f, true} // 강화
     };
-    const int enemyCount = 4 ; 
+    const int enemyCount = 4;
 
     Camera2D camera{};
     camera.zoom = 1.0f;
@@ -34,17 +34,36 @@ int main()
         // 이전 프레임부터 지난 시간 (단위 : 초)
         float deltaTime = GetFrameTime();
 
-        // 몬스터 움직임
-        for (int i = 0 ; i < enemyCount; i++){
+        // 플레이어 입력과 이동을 먼저 갱신한다.
+        player.Update(deltaTime, world);
+
+        for (int i = 0; i < enemyCount; i++)
+        {
+            if (!enemies[i].IsAlive())
+            {
+                continue;
+            }
+
             enemies[i].Update(deltaTime);
 
-            if(CheckCollisionRecs(player.GetBounds(), enemies[i].GetBounds())){
+            // 공격이 몬스터에 닿으면 피해 적용
+            if (player.IsAttacking() &&
+                CheckCollisionRecs(
+                    player.GetAttackBounds(),
+                    enemies[i].GetBounds()))
+            {
+                enemies[i].TakeDamage(10, player.GetAttackNumber());
+            }
+
+            // 공격으로 죽은 몬스터는 접촉 피해를 주지 않는다.
+            if (enemies[i].IsAlive() &&
+                CheckCollisionRecs(
+                    player.GetBounds(),
+                    enemies[i].GetBounds()))
+            {
                 player.TakeDamage(enemies[i].GetContactDamage());
             }
         }
-
-        // 캐릭터의 키 입력, 이동, 점프 처리
-        player.Update(deltaTime, world);
         // 캐릭터의 가운데를 따라가되, 맵 양 끝에서 멈춘다.
         const float screenWidth = static_cast<float>(GetScreenWidth());
         camera.target.x = std::clamp(
@@ -64,7 +83,8 @@ int main()
         // 갱신된 위치에 캐릭터 그리기
         player.Draw();
         // 몬스터 그리기
-        for(int i = 0 ; i < enemyCount ; i++){
+        for (int i = 0; i < enemyCount; i++)
+        {
             enemies[i].Draw();
         }
         EndMode2D();
