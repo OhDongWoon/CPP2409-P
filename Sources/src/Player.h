@@ -24,6 +24,8 @@ public:
     bool IsAttacking() const;
     Rectangle GetAttackBounds() const;
     int GetAttackNumber() const;
+    // 특수 공격
+    int GetAttackDamage() const;
 
     // 캐릭터 이동 범위 확장
     float GetX() const
@@ -58,7 +60,7 @@ private:
 
     // 일반 공격의 남은 시간과 범위
     float attackTime = 0.0f;
-    const float attackDuration = 0.15f;
+    const float attackDuration = 0.2f;
     const float attackWidth = 50.0f;
     const float attackHeight = 40.0f;
 
@@ -67,6 +69,12 @@ private:
 
     // 공격을 시작할 때마다 증가
     int attackNumber = 0;
+
+    // 특수 공격 설정
+    bool specialAttack = false ;
+    const int specialCost = 10 ;
+    const float specialWidth = 150.0f;
+    const float specialHeight = 80.0f;
 };
 
 #endif
