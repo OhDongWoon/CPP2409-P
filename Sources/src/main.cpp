@@ -52,7 +52,7 @@ int main()
                     player.GetAttackBounds(),
                     enemies[i].GetBounds()))
             {
-                enemies[i].TakeDamage(player.GetAttackDamage() , player.GetAttackNumber());
+                enemies[i].TakeDamage(10, player.GetAttackNumber());
             }
 
             // 공격으로 죽은 몬스터는 접촉 피해를 주지 않는다.

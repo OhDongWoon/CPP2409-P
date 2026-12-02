@@ -42,24 +42,12 @@ void Player::Update(float deltaTime, const World &world)
     // 장애물 충돌
     playerX = world.ResolvePlayerX(oldX, playerX, playerY, playerWidth, playerHeight);
 
-    // 특수 공격 + 일반 공격
-    if (attackTime <= 0.0f && hp > 0)
+    // C입력 -> 공격
+    if (IsKeyPressed(KEY_C) && attackTime <= 0.0f && hp > 0)
     {
-        if (IsKeyPressed(KEY_F) && hp > specialCost)
-        {
-            hp -= specialCost;
-            specialAttack = true;
-            attackTime = attackDuration;
-            attackFacingRight = facingRight; // 현재 캐릭터가 보고있는 방향 = 공격 방향
-            attackNumber++;
-        }
-        else if (IsKeyPressed(KEY_C))
-        {
-            specialAttack = false;
-            attackTime = attackDuration;
-            attackFacingRight = facingRight;
-            attackNumber++;
-        }
+        attackTime = attackDuration;
+        attackFacingRight = facingRight;
+        attackNumber++;
     }
 
     // 점프 구현
@@ -134,14 +122,7 @@ void Player::Draw() const
 
     if (IsAttacking())
     {
-        Color attackColor = YELLOW;
-
-        if (specialAttack)
-        {
-            attackColor = ORANGE;
-        }
-
-        DrawRectangleRec(GetAttackBounds(), attackColor);
+        DrawRectangleRec(GetAttackBounds(), YELLOW);
     }
 }
 
@@ -165,25 +146,7 @@ void Player::TakeDamage(int amount)
 // 플레이어의 현재 위치와 크기를 사각형으로 묶어 돌려주는 역할
 Rectangle Player::GetBounds() const
 {
-    float width = attackWidth;
-    float height = attackHeight;
-
-    if (specialAttack)
-    {
-        width = specialWidth;
-        height = specialHeight;
-    }
-
-    float attackX = playerX + playerWidth;
-
-    if (!attackFacingRight)
-    {
-        attackX = playerX - width;
-    }
-
-    float attackY = playerY + (playerHeight - height) / 2.0f;
-
-    return {attackX, attackY, width, height};
+    return {playerX, playerY, playerWidth, playerHeight};
 }
 
 // 공격
@@ -209,16 +172,4 @@ Rectangle Player::GetAttackBounds() const
 int Player::GetAttackNumber() const
 {
     return attackNumber;
-}
-
-int Player::GetAttackDamage() const
-{
-    if (specialAttack)
-    {
-        return 20;
-    }
-    else
-    {
-        return 10;
-    }
 }
