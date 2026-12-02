@@ -25,6 +25,9 @@ public:
     Rectangle GetAttackBounds() const;
     int GetAttackNumber() const;
 
+    // 스킬
+    int GetAttackDamage() const;
+
     // 캐릭터 이동 범위 확장
     float GetX() const
     {
@@ -67,6 +70,14 @@ private:
 
     // 공격을 시작할 때마다 증가
     int attackNumber = 0;
+
+    // 스킬 공격
+    bool specialAttack = false;
+    const int specialCost = 10;
+
+    // 스킬 범위
+    const float specialWidth = 150.0f;
+    const float specialHeight = 80.0f;
 };
 
 #endif

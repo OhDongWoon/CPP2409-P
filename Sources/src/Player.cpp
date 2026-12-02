@@ -42,12 +42,24 @@ void Player::Update(float deltaTime, const World &world)
     // 장애물 충돌
     playerX = world.ResolvePlayerX(oldX, playerX, playerY, playerWidth, playerHeight);
 
-    // C입력 -> 공격
-    if (IsKeyPressed(KEY_C) && attackTime <= 0.0f && hp > 0)
+    // C입력 -> 공격 / F입력 -> 스킬 공격
+    if (attackTime <= 0.0f && hp > 0)
     {
-        attackTime = attackDuration;
-        attackFacingRight = facingRight;
-        attackNumber++;
+        if (IsKeyPressed(KEY_F) && hp > specialCost)
+        {
+            hp -= specialCost;
+            specialAttack = true;
+            attackTime = attackDuration;
+            attackFacingRight = facingRight;
+            attackNumber++;
+        }
+        else if (IsKeyPressed(KEY_C))
+        {
+            specialAttack = false;
+            attackTime = attackDuration;
+            attackFacingRight = facingRight;
+            attackNumber++;
+        }
     }
 
     // 점프 구현
@@ -122,7 +134,14 @@ void Player::Draw() const
 
     if (IsAttacking())
     {
-        DrawRectangleRec(GetAttackBounds(), YELLOW);
+        Color attackColor = YELLOW;
+
+        if (specialAttack)
+        {
+            attackColor = ORANGE;
+        }
+
+        DrawRectangleRec(GetAttackBounds(), attackColor);
     }
 }
 
@@ -157,19 +176,38 @@ bool Player::IsAttacking() const
 
 Rectangle Player::GetAttackBounds() const
 {
+    float width = attackWidth;
+    float height = attackHeight;
+
+    if (specialAttack)
+    {
+        width = specialWidth;
+        height = specialHeight;
+    }
+
     float attackX = playerX + playerWidth;
 
     if (!attackFacingRight)
     {
-        attackX = playerX - attackWidth;
+        attackX = playerX - width;
     }
 
-    float attackY = playerY + (playerHeight - attackHeight) / 2.0f;
+    float attackY = playerY + (playerHeight - height) / 2.0f;
 
-    return {attackX, attackY, attackWidth, attackHeight};
+    return {attackX, attackY, width, height};
 }
 
 int Player::GetAttackNumber() const
 {
     return attackNumber;
+}
+
+int Player::GetAttackDamage() const
+{
+    if (specialAttack)
+    {
+        return 20;
+    }
+
+    return 10;
 }
