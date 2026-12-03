@@ -62,6 +62,13 @@ void Enemy::Draw() const
 
     Rectangle body = {x, y, enemyWidth, enemyHeight};
     DrawRectangleRec(body, bodyColor);
+
+    // 몬스터 체력바
+    DrawText(TextFormat("%d", hp),
+    body.x,
+    body.y - 20,
+    18,
+    DARKGRAY);
 }
 
 Rectangle Enemy::GetBounds() const
