@@ -114,6 +114,12 @@ void Player::Update(float deltaTime, const World &world)
 
 void Player::Draw() const
 {
+    // 무적시간 표시
+    Color bodyColor = BLUE;
+    if(invincibleTime > 0.0f)
+    {
+        bodyColor = YELLOW;
+    }
     // 캐릭터
     // DrawRectangle : 사각형을 그리는 함수
     // 인자 순서 : x좌표, y좌표, 너비, 높이, 색상
@@ -123,7 +129,7 @@ void Player::Draw() const
         static_cast<int>(playerY),
         static_cast<int>(playerWidth),
         static_cast<int>(playerHeight),
-        BLUE);
+        bodyColor);
 
     // 캐릭터가 바라보는 방향 쪽에 눈 표시
     // 조건 ? 값1 : 값2
