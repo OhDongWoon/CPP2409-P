@@ -17,6 +17,7 @@ public:
     // 체력 변수와 함수 선언
 
     int GetHP() const;           // 현재 체력 반환
+    int GetMaxHP() const ; // 최대 체력 반환
     void TakeDamage(int amount); // 피해를 받아 일정 HP 감소
     Rectangle GetBounds() const; // 플레이어와 몬스터가 닿았는 지 확인하기 위한 사각형
 

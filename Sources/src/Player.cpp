@@ -217,3 +217,7 @@ int Player::GetAttackDamage() const
 
     return 10;
 }
+
+int Player::GetMaxHP() const{
+    return maxHP;
+}

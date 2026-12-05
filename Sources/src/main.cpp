@@ -97,6 +97,16 @@ int main()
         // 체력 표시
         DrawText(TextFormat("HP: %d", player.GetHP()), 30, 70, 24, DARKGRAY);
 
+        // 체력바 표시
+        float hpRatio = 1.0f * player.GetHP() / player.GetMaxHP() ; // 체력 비율 -> 바에 표시
+        
+        Rectangle hpBackground = {30, 100, 200, 18};
+        DrawRectangleRec(hpBackground, GRAY);
+
+        // 남은 체력 표시
+        Rectangle hpFill = {30, 100, 200 * hpRatio, 18};
+        DrawRectangleRec(hpFill, RED);
+
         // 화면 그리기 끝
         EndDrawing();
     }
