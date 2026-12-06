@@ -221,3 +221,10 @@ int Player::GetAttackDamage() const
 int Player::GetMaxHP() const{
     return maxHP;
 }
+
+void Player::Heal(int amount){
+    if(amount <= 0 || hp <= 0 ){
+        return;
+    }
+    hp = std::min(maxHP, hp + amount); 
+}
