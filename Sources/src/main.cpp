@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "World.h"
 #include "Enemy.h"
+#include "Item.h"
 #include <algorithm>
 
 int main()
@@ -16,6 +17,9 @@ int main()
     // 게임 루프 밖에서 생성하여 위치와 상태를 계속 유지
     Player player;
     World world;
+
+    Item potion(450.0f, 410.0f); // 힐팩 생성
+
     // 몬스터 4마리 생성
     Enemy enemies[] = {
         {650.0f, 390.0f, 600.0f, 660.0f, false},
@@ -66,6 +70,9 @@ int main()
                 player.TakeDamage(enemies[i].GetContactDamage());
             }
         }
+
+        potion.Update(player);
+
         // 캐릭터의 가운데를 따라가되, 맵 양 끝에서 멈춘다.
         const float screenWidth = static_cast<float>(GetScreenWidth());
         camera.target.x = std::clamp(
@@ -82,6 +89,8 @@ int main()
         // 바닥
         // 변수 : x좌표, y좌표, 너비, 높이, 색상);
         world.Draw();
+        // 힐팩
+        potion.Draw();
         // 갱신된 위치에 캐릭터 그리기
         player.Draw();
         // 몬스터 그리기
@@ -98,8 +107,8 @@ int main()
         DrawText(TextFormat("HP: %d", player.GetHP()), 30, 70, 24, DARKGRAY);
 
         // 체력바 표시
-        float hpRatio = 1.0f * player.GetHP() / player.GetMaxHP() ; // 체력 비율 -> 바에 표시
-        
+        float hpRatio = 1.0f * player.GetHP() / player.GetMaxHP(); // 체력 비율 -> 바에 표시
+
         Rectangle hpBackground = {30, 100, 200, 18};
         DrawRectangleRec(hpBackground, GRAY);
 

@@ -12,6 +12,7 @@
                 "${workspaceFolder}/Sources/src/Player.cpp",
                 "${workspaceFolder}/Sources/src/World.cpp",
                 "${workspaceFolder}/Sources/src/Enemy.cpp",
+                "${workspaceFolder}/Sources/src/Item.cpp",
                 "-I/opt/homebrew/opt/raylib/include",
                 "-L/opt/homebrew/opt/raylib/lib",
                 "-lraylib",
