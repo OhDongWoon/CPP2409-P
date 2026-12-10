@@ -228,3 +228,13 @@ void Player::Heal(int amount){
     }
     hp = std::min(maxHP, hp + amount); 
 }
+
+// 플레이어가 열쇠를 획득
+void Player::CollectKey(){
+    hasKey = true; 
+}
+
+// 플레이어가 열쇠를 가지고 있는지 확인
+bool Player::HasKey() const{
+    return hasKey;
+}

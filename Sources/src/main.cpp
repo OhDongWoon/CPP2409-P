@@ -20,6 +20,9 @@ int main()
 
     Item potion(450.0f, 410.0f); // 힐팩 생성
 
+    // 열쇠 생성
+    Rectangle keyBounds = {1100.0f, 416.0f, 24.0f, 24.0f};
+
     // 몬스터 4마리 생성
     Enemy enemies[] = {
         {650.0f, 390.0f, 600.0f, 660.0f, false},
@@ -73,6 +76,11 @@ int main()
 
         potion.Update(player);
 
+        // 플레이어가 열쇠에 닿으면 열쇠 획득 (HP가 0 초과일 경우)
+        if (!player.HasKey() && player.GetHP() > 0 && CheckCollisionRecs(player.GetBounds(), keyBounds)){
+            player.CollectKey();
+        }
+
         // 캐릭터의 가운데를 따라가되, 맵 양 끝에서 멈춘다.
         const float screenWidth = static_cast<float>(GetScreenWidth());
         camera.target.x = std::clamp(
@@ -89,6 +97,18 @@ int main()
         // 바닥
         // 변수 : x좌표, y좌표, 너비, 높이, 색상);
         world.Draw();
+
+        if(!player.HasKey()){
+            DrawRectangleRec(keyBounds, YELLOW);
+
+            DrawText(
+                "KEY",
+                keyBounds.x - 4, 
+                keyBounds.y - 20 , 
+                16, 
+                DARKGRAY
+            );
+        }
         // 힐팩
         potion.Draw();
         // 갱신된 위치에 캐릭터 그리기
@@ -108,6 +128,13 @@ int main()
 
         // 체력바 표시
         float hpRatio = 1.0f * player.GetHP() / player.GetMaxHP(); // 체력 비율 -> 바에 표시
+
+        if (player.HasKey()){
+            DrawText("Key : Collected", 30, 130, 22, DARKGRAY);
+        }
+        else {
+            DrawText("Key : Not Collected", 30, 130, 22, DARKGRAY) ; 
+        }
 
         Rectangle hpBackground = {30, 100, 200, 18};
         DrawRectangleRec(hpBackground, GRAY);

@@ -7,6 +7,9 @@ class World;
 class Player
 {
 public:
+    void CollectKey(); // 키 획득
+    bool HasKey() const ; 
+
     // 키 입력, 이동, 점프 등 캐릭터 상태 갱신
     void Update(float deltaTime, const World &world);
 
@@ -37,6 +40,8 @@ public:
     }
 
 private:
+    bool hasKey = false ; 
+
     // 플레이어의 너비와 높이
     const float playerWidth = 40.0f;
     const float playerHeight = 60.0f;
