@@ -23,6 +23,10 @@ int main()
     // 열쇠 생성
     Rectangle keyBounds = {1100.0f, 416.0f, 24.0f, 24.0f};
 
+    // 출구 위치 및 클리어
+    Rectangle exitBounds = {1870.0f, 360.0f, 50.0f, 80.0f}; // 출구 위치
+    bool gameClear = false;
+
     // 몬스터 4마리 생성
     Enemy enemies[] = {
         {650.0f, 390.0f, 600.0f, 660.0f, false},
@@ -42,43 +46,56 @@ int main()
         float deltaTime = GetFrameTime();
 
         // 플레이어 입력과 이동을 먼저 갱신한다.
-        player.Update(deltaTime, world);
-
-        for (int i = 0; i < enemyCount; i++)
+        // 클리어하기 전까지만 게임 상태를 갱신한다.
+        if (!gameClear)
         {
-            if (!enemies[i].IsAlive())
+            player.Update(deltaTime, world);
+
+            for (int i = 0; i < enemyCount; i++)
             {
-                continue;
+                if (!enemies[i].IsAlive())
+                {
+                    continue;
+                }
+
+                enemies[i].Update(deltaTime);
+
+                // 공격이 몬스터에 닿으면 피해 적용
+                if (player.IsAttacking() &&
+                    CheckCollisionRecs(
+                        player.GetAttackBounds(),
+                        enemies[i].GetBounds()))
+                {
+                    enemies[i].TakeDamage(
+                        player.GetAttackDamage(),
+                        player.GetAttackNumber());
+                }
+
+                // 살아 있는 몬스터에 닿으면 접촉 피해 적용
+                if (enemies[i].IsAlive() &&
+                    CheckCollisionRecs(
+                        player.GetBounds(),
+                        enemies[i].GetBounds()))
+                {
+                    player.TakeDamage(enemies[i].GetContactDamage());
+                }
             }
 
-            enemies[i].Update(deltaTime);
+            potion.Update(player);
 
-            // 공격이 몬스터에 닿으면 피해 적용
-            if (player.IsAttacking() &&
-                CheckCollisionRecs(
-                    player.GetAttackBounds(),
-                    enemies[i].GetBounds()))
+            // 열쇠 획득
+            if (!player.HasKey() && player.GetHP() > 0 &&
+                CheckCollisionRecs(player.GetBounds(), keyBounds))
             {
-                enemies[i].TakeDamage(
-                    player.GetAttackDamage(),
-                    player.GetAttackNumber());
+                player.CollectKey();
             }
 
-            // 공격으로 죽은 몬스터는 접촉 피해를 주지 않는다.
-            if (enemies[i].IsAlive() &&
-                CheckCollisionRecs(
-                    player.GetBounds(),
-                    enemies[i].GetBounds()))
+            // 살아 있는 상태에서 열쇠를 가지고 출구에 닿으면 클리어
+            if (player.HasKey() && player.GetHP() > 0 &&
+                CheckCollisionRecs(player.GetBounds(), exitBounds))
             {
-                player.TakeDamage(enemies[i].GetContactDamage());
+                gameClear = true;
             }
-        }
-
-        potion.Update(player);
-
-        // 플레이어가 열쇠에 닿으면 열쇠 획득 (HP가 0 초과일 경우)
-        if (!player.HasKey() && player.GetHP() > 0 && CheckCollisionRecs(player.GetBounds(), keyBounds)){
-            player.CollectKey();
         }
 
         // 캐릭터의 가운데를 따라가되, 맵 양 끝에서 멈춘다.
@@ -98,16 +115,33 @@ int main()
         // 변수 : x좌표, y좌표, 너비, 높이, 색상);
         world.Draw();
 
-        if(!player.HasKey()){
+        // 열쇠 보유 여부에 따라 출구 색상 변경
+        Color exitColor = GRAY;
+
+        if (player.HasKey())
+        {
+            exitColor = GREEN;
+        }
+
+        DrawRectangleRec(exitBounds, exitColor);
+
+        DrawText(
+            "EXIT",
+            exitBounds.x,
+            exitBounds.y - 25,
+            20,
+            DARKGRAY);
+
+        if (!player.HasKey())
+        {
             DrawRectangleRec(keyBounds, YELLOW);
 
             DrawText(
                 "KEY",
-                keyBounds.x - 4, 
-                keyBounds.y - 20 , 
-                16, 
-                DARKGRAY
-            );
+                keyBounds.x - 4,
+                keyBounds.y - 20,
+                16,
+                DARKGRAY);
         }
         // 힐팩
         potion.Draw();
@@ -129,11 +163,13 @@ int main()
         // 체력바 표시
         float hpRatio = 1.0f * player.GetHP() / player.GetMaxHP(); // 체력 비율 -> 바에 표시
 
-        if (player.HasKey()){
+        if (player.HasKey())
+        {
             DrawText("Key : Collected", 30, 130, 22, DARKGRAY);
         }
-        else {
-            DrawText("Key : Not Collected", 30, 130, 22, DARKGRAY) ; 
+        else
+        {
+            DrawText("Key : Not Collected", 30, 130, 22, DARKGRAY);
         }
 
         Rectangle hpBackground = {30, 100, 200, 18};
@@ -142,6 +178,16 @@ int main()
         // 남은 체력 표시
         Rectangle hpFill = {30, 100, 200 * hpRatio, 18};
         DrawRectangleRec(hpFill, RED);
+
+        // 게임 클리어 메시지 표시
+        if (gameClear)
+        {
+            DrawRectangle(230, 180, 500, 160, RAYWHITE);
+            DrawRectangleLines(230, 180, 500, 160, DARKGREEN);
+
+            DrawText("STAGE CLEAR!", 310, 220, 40, DARKGREEN);
+            DrawText("You reached the exit with the key.", 285, 280, 20, DARKGRAY);
+        }
 
         // 화면 그리기 끝
         EndDrawing();
