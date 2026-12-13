@@ -26,6 +26,7 @@ int main()
     // 출구 위치 및 클리어
     Rectangle exitBounds = {1870.0f, 360.0f, 50.0f, 80.0f}; // 출구 위치
     bool gameClear = false;
+    bool gameOver = false;
 
     // 몬스터 4마리 생성
     Enemy enemies[] = {
@@ -47,7 +48,7 @@ int main()
 
         // 플레이어 입력과 이동을 먼저 갱신한다.
         // 클리어하기 전까지만 게임 상태를 갱신한다.
-        if (!gameClear)
+        if (!gameClear && !gameOver)
         {
             player.Update(deltaTime, world);
 
@@ -95,6 +96,12 @@ int main()
                 CheckCollisionRecs(player.GetBounds(), exitBounds))
             {
                 gameClear = true;
+            }
+
+            // 체력이 0이면 게임 끝
+            if (player.GetHP() <= 0)
+            {
+                gameOver = true;
             }
         }
 
@@ -191,6 +198,17 @@ int main()
 
         // 화면 그리기 끝
         EndDrawing();
+
+        // 게임 오버 메시지 표시
+        if (gameOver)
+        {
+            DrawRectangle(230, 180, 500, 160, RAYWHITE);
+            DrawRectangleLines(230, 180, 500, 160, RED);
+
+            DrawText("GAME OVER", 350, 220, 40, RED);
+            DrawText("Your HP reached zero.", 360, 280, 20, DARKGRAY);
+        }
+
     }
 
     // 게임 창과 관련 자원 정리
