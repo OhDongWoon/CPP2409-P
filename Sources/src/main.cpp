@@ -196,9 +196,6 @@ int main()
             DrawText("You reached the exit with the key.", 285, 280, 20, DARKGRAY);
         }
 
-        // 화면 그리기 끝
-        EndDrawing();
-
         // 게임 오버 메시지 표시
         if (gameOver)
         {
@@ -208,6 +205,9 @@ int main()
             DrawText("GAME OVER", 350, 220, 40, RED);
             DrawText("Your HP reached zero.", 360, 280, 20, DARKGRAY);
         }
+
+        // 화면 그리기 끝
+        EndDrawing();
 
     }
 
