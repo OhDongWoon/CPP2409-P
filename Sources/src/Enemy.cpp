@@ -6,6 +6,9 @@ Enemy::Enemy(float x, float y, float left, float right, bool strong)
     this->x = x;
     this->y = y;
 
+    startX = x;
+    startY = y;
+
     patrolLeft = left;
     patrolRight = right;
 
@@ -65,10 +68,10 @@ void Enemy::Draw() const
 
     // 몬스터 체력바
     DrawText(TextFormat("%d", hp),
-    body.x,
-    body.y - 20,
-    18,
-    DARKGRAY);
+             body.x,
+             body.y - 20,
+             18,
+             DARKGRAY);
 }
 
 Rectangle Enemy::GetBounds() const
@@ -105,5 +108,24 @@ void Enemy::TakeDamage(int amount, int attackNumber)
     if (hp < 0)
     {
         hp = 0;
+    }
+}
+
+// 게임 재시작 시 몬스터 위치 체력 초기화
+// 몬스터의 위치와 체력을 초기화한다.
+void Enemy::Reset()
+{
+    x = startX;
+    y = startY;
+    movingRight = true;
+    lastHitAttackNumber = 0;
+
+    if (strong)
+    {
+        hp = 60;
+    }
+    else
+    {
+        hp = 30;
     }
 }

@@ -46,6 +46,21 @@ int main()
         // 이전 프레임부터 지난 시간 (단위 : 초)
         float deltaTime = GetFrameTime();
 
+        // R키 -> 게임 재시작
+        if ((gameClear || gameOver) && IsKeyPressed(KEY_R))
+        {
+            player.Reset();
+            potion.Reset();
+
+            for (int i = 0; i < enemyCount; i++)
+            {
+                enemies[i].Reset();
+            }
+
+            gameClear = false;
+            gameOver = false;
+        }
+
         // 플레이어 입력과 이동을 먼저 갱신한다.
         // 클리어하기 전까지만 게임 상태를 갱신한다.
         if (!gameClear && !gameOver)
@@ -206,9 +221,13 @@ int main()
             DrawText("Your HP reached zero.", 360, 280, 20, DARKGRAY);
         }
 
+        if (gameClear || gameOver)
+        {
+            DrawText("Press R to restart", 370, 310, 20, DARKGRAY);
+        }
+        
         // 화면 그리기 끝
         EndDrawing();
-
     }
 
     // 게임 창과 관련 자원 정리

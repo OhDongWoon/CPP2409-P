@@ -24,6 +24,9 @@ public:
     bool IsAlive() const;
     void TakeDamage(int amount, int attackNumber);
 
+    // 게임 재시작
+    void Reset();
+
 private:
     // 위치 변수
     float x;
@@ -44,6 +47,10 @@ private:
 
     // 마지막으로 피해를 받은 공격 번호
     int lastHitAttackNumber = 0;
+
+    // 재시작 시 몬스터 위치
+    float startX;
+    float startY;
 };
 
 #endif // 조건의 끝

@@ -45,7 +45,7 @@ void Player::Update(float deltaTime, const World &world)
     // C입력 -> 공격 / F입력 -> 스킬 공격
     if (attackTime <= 0.0f && hp > 0)
     {
-        if (IsKeyPressed(KEY_F) && hp > specialCost)
+        if (IsKeyPressed(KEY_X) && hp > specialCost)
         {
             hp -= specialCost;
             specialAttack = true;
@@ -116,7 +116,7 @@ void Player::Draw() const
 {
     // 무적시간 표시
     Color bodyColor = BLUE;
-    if(invincibleTime > 0.0f)
+    if (invincibleTime > 0.0f)
     {
         bodyColor = YELLOW;
     }
@@ -218,23 +218,48 @@ int Player::GetAttackDamage() const
     return 10;
 }
 
-int Player::GetMaxHP() const{
+int Player::GetMaxHP() const
+{
     return maxHP;
 }
 
-void Player::Heal(int amount){
-    if(amount <= 0 || hp <= 0 ){
+void Player::Heal(int amount)
+{
+    if (amount <= 0 || hp <= 0)
+    {
         return;
     }
-    hp = std::min(maxHP, hp + amount); 
+    hp = std::min(maxHP, hp + amount);
 }
 
 // 플레이어가 열쇠를 획득
-void Player::CollectKey(){
-    hasKey = true; 
+void Player::CollectKey()
+{
+    hasKey = true;
 }
 
 // 플레이어가 열쇠를 가지고 있는지 확인
-bool Player::HasKey() const{
+bool Player::HasKey() const
+{
     return hasKey;
+}
+
+// 게임 재시작
+void Player::Reset()
+{
+    playerX = 100.0f;
+    playerY = 380.0f;
+    velocityY = 0.0f;
+    onGround = true;
+    facingRight = true;
+
+    hp = maxHP;
+    invincibleTime = 0.0f;
+
+    attackTime = 0.0f;
+    attackFacingRight = true;
+    attackNumber = 0;
+    specialAttack = false;
+
+    hasKey = false;
 }

@@ -41,3 +41,9 @@ void Item::Draw() const
         16,
         DARKGREEN);
 }
+
+// 게임 재시작시 아이템 초기화
+void Item::Reset()
+{
+    collected = false;
+}

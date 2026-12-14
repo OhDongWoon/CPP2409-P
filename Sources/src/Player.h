@@ -39,6 +39,9 @@ public:
         return playerX;
     }
 
+    // 게임 재시작
+    void Reset() ;
+
 private:
     bool hasKey = false ; 
 

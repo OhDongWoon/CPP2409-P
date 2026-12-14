@@ -11,6 +11,8 @@ public:
     void Update(Player& player);
     void Draw() const ;
 
+    void Reset() ; 
+
 private :
     Rectangle bounds ; 
     bool collected = false ;
