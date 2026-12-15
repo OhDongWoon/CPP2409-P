@@ -27,6 +27,7 @@ int main()
     Rectangle exitBounds = {1870.0f, 360.0f, 50.0f, 80.0f}; // 출구 위치
     bool gameClear = false;
     bool gameOver = false;
+    bool gameStarted = false; // 게임 시작 여부
 
     // 몬스터 4마리 생성
     Enemy enemies[] = {
@@ -45,6 +46,42 @@ int main()
     {
         // 이전 프레임부터 지난 시간 (단위 : 초)
         float deltaTime = GetFrameTime();
+
+        // 게임 시작 화면
+        if (!gameStarted)
+        {
+            // Enter를 누르면 게임 시작
+            if (IsKeyPressed(KEY_ENTER))
+            {
+                gameStarted = true;
+            }
+
+            BeginDrawing();
+
+            ClearBackground(SKYBLUE);
+
+            // 게임 제목
+            DrawText("Side-scroller Game", 235, 70, 50, DARKBLUE);
+
+            // 게임 시작 안내
+            DrawRectangle(280, 155, 400, 60, DARKBLUE);
+            DrawText("Press ENTER to Start", 315, 170, 30, WHITE);
+
+            // 조작 방법
+            DrawText("Move      : Left / Right", 330, 250, 24, DARKGRAY);
+            DrawText("Jump      : SPACE", 330, 285, 24, DARKGRAY);
+            DrawText("Attack    : C", 330, 320, 24, DARKGRAY);
+            DrawText("Special   : x (-10 HP)", 330, 355, 24, DARKGRAY);
+            DrawText("Restart   : R after game ends", 330, 390, 24, DARKGRAY);
+
+            // 게임 목표
+            DrawText("Collect the key and reach the exit!",
+                     250, 465, 24, DARKGREEN);
+
+            EndDrawing();
+
+            continue;
+        }
 
         // R키 -> 게임 재시작
         if ((gameClear || gameOver) && IsKeyPressed(KEY_R))
@@ -225,7 +262,7 @@ int main()
         {
             DrawText("Press R to restart", 370, 310, 20, DARKGRAY);
         }
-        
+
         // 화면 그리기 끝
         EndDrawing();
     }
