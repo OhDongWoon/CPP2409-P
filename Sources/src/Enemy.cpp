@@ -50,28 +50,48 @@ void Enemy::Update(float deltaTime)
     }
 }
 
-void Enemy::Draw() const
+void Enemy::Draw(Texture2D characters) const
 {
+    // 죽은 몬스터는 그리지 않는다.
     if (!IsAlive())
     {
         return;
     }
-    Color bodyColor = RED;
 
+    // 일반 몬스터 이미지 영역
+    Rectangle source = {600, 315, 525, 535};
+
+    // 강화 몬스터 이미지 영역
     if (strong)
     {
-        bodyColor = PURPLE;
+        source = {1140, 185, 620, 665};
     }
 
-    Rectangle body = {x, y, enemyWidth, enemyHeight};
-    DrawRectangleRec(body, bodyColor);
+    // 원본 몬스터가 왼쪽을 바라보므로
+    // 오른쪽으로 이동할 때 좌우 반전
+    if (movingRight)
+    {
+        source.width = -source.width;
+    }
 
-    // 몬스터 체력바
-    DrawText(TextFormat("%d", hp),
-             body.x,
-             body.y - 20,
-             18,
-             DARKGRAY);
+    Rectangle body = GetBounds();
+
+    // 몬스터 이미지 그리기
+    DrawTexturePro(
+        characters,
+        source,
+        body,
+        {0, 0},
+        0.0f,
+        WHITE);
+
+    // 몬스터 체력 표시
+    DrawText(
+        TextFormat("%d", hp),
+        body.x,
+        body.y - 20,
+        18,
+        DARKGRAY);
 }
 
 Rectangle Enemy::GetBounds() const

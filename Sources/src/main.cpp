@@ -13,6 +13,9 @@ int main()
     // 목표 FPS 설정
     SetTargetFPS(60);
 
+    // 캐릭터 이미지
+    Texture2D characters = LoadTexture("Sources/assets/characters.png");
+
     // Player 클래스로 실제 캐릭터 객체 생성
     // 게임 루프 밖에서 생성하여 위치와 상태를 계속 유지
     Player player;
@@ -205,11 +208,11 @@ int main()
         // 힐팩
         potion.Draw();
         // 갱신된 위치에 캐릭터 그리기
-        player.Draw();
+        player.Draw(characters);
         // 몬스터 그리기
         for (int i = 0; i < enemyCount; i++)
         {
-            enemies[i].Draw();
+            enemies[i].Draw(characters);
         }
         EndMode2D();
 
@@ -269,6 +272,9 @@ int main()
 
     // 게임 창과 관련 자원 정리
     CloseWindow();
+
+    // 사용한 이미지 메모리 해제
+    UnloadTexture(characters);
 
     // 프로그램 정상 종료
     return 0;

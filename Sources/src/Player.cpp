@@ -112,32 +112,36 @@ void Player::Update(float deltaTime, const World &world)
     }
 }
 
-void Player::Draw() const
+void Player::Draw(Texture2D characters) const
 {
-    // 무적시간 표시
-    Color bodyColor = BLUE;
+    // 원본 이미지에서 플레이어 영역 선택
+    Rectangle source = {40, 250, 500, 600};
+
+    // 왼쪽을 바라보면 이미지 좌우 반전
+    if (!facingRight)
+    {
+        source.width = -source.width;
+    }
+
+    // 플레이어의 실제 위치와 크기
+    Rectangle destination = GetBounds();
+
+    // 플레이어 이미지 그리기
+    DrawTexturePro(
+        characters,
+        source,
+        destination,
+        {0, 0},
+        0.0f,
+        WHITE);
+
+    // 무적 시간에는 노란색 테두리 표시
     if (invincibleTime > 0.0f)
     {
-        bodyColor = YELLOW;
+        DrawRectangleLinesEx(destination, 3.0f, YELLOW);
     }
-    // 캐릭터
-    // DrawRectangle : 사각형을 그리는 함수
-    // 인자 순서 : x좌표, y좌표, 너비, 높이, 색상
-    // static_cast<int> : float형 위치 값을 int형으로 변환
-    DrawRectangle(
-        static_cast<int>(playerX),
-        static_cast<int>(playerY),
-        static_cast<int>(playerWidth),
-        static_cast<int>(playerHeight),
-        bodyColor);
 
-    // 캐릭터가 바라보는 방향 쪽에 눈 표시
-    // 조건 ? 값1 : 값2
-    // facingRight가 true면 28, false면 4를 선택
-    int eyeX = static_cast<int>(playerX) + (facingRight ? 28 : 4);
-
-    DrawRectangle(eyeX, static_cast<int>(playerY) + 12, 8, 8, WHITE);
-
+    // 공격 표시
     if (IsAttacking())
     {
         Color attackColor = YELLOW;

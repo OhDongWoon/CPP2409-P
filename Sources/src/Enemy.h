@@ -9,7 +9,7 @@ public:
     Enemy(float x, float y, float left, float right, bool strong); // strong : 강화 몬스터
 
     // 현재 위치에 몬스터를 그리기
-    void Draw() const;
+    void Draw(Texture2D characters) const;
 
     // 몬스터가 움직이기 위해 시간에 따라 위치가 바뀌게 하는 함수
     void Update(float deltaTime);

@@ -8,21 +8,21 @@ class Player
 {
 public:
     void CollectKey(); // 키 획득
-    bool HasKey() const ; 
+    bool HasKey() const;
 
     // 키 입력, 이동, 점프 등 캐릭터 상태 갱신
     void Update(float deltaTime, const World &world);
 
     // 캐릭터 그리기
     // const : 이 함수에서는 캐릭터의 데이터를 변경하지 않음
-    void Draw() const;
+    void Draw(Texture2D characters) const;
 
     // 체력 변수와 함수 선언
 
     int GetHP() const;           // 현재 체력 반환
-    int GetMaxHP() const ; // 최대 체력 반환
+    int GetMaxHP() const;        // 최대 체력 반환
     void TakeDamage(int amount); // 피해를 받아 일정 HP 감소
-    void Heal(int amount) ; // 회복 아이템 -> HP 증가
+    void Heal(int amount);       // 회복 아이템 -> HP 증가
     Rectangle GetBounds() const; // 플레이어와 몬스터가 닿았는 지 확인하기 위한 사각형
 
     // 공격 데미지
@@ -40,10 +40,10 @@ public:
     }
 
     // 게임 재시작
-    void Reset() ;
+    void Reset();
 
 private:
-    bool hasKey = false ; 
+    bool hasKey = false;
 
     // 플레이어의 너비와 높이
     const float playerWidth = 40.0f;
