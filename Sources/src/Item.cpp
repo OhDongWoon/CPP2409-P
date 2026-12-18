@@ -33,6 +33,19 @@ void Item::Draw() const
         12, 5};
     DrawRectangleRec(cap, WHITE);
 
+    // 체력 회복 아이템을 나타내는 십자가 표시
+    Rectangle vertical = {
+        bounds.x + 10, bounds.y + 6, 4, 18};
+
+    Rectangle horizontal = {
+        bounds.x + 3, bounds.y + 13, 18, 4};
+
+    DrawRectangleRec(vertical, WHITE);
+    DrawRectangleRec(horizontal, WHITE);
+
+    // 포션 테두리
+    DrawRectangleLinesEx(bounds, 2.0f, DARKGREEN);
+
     // 포션의 회복량 안내
     DrawText(
         TextFormat("+%d HP", healAmount),
