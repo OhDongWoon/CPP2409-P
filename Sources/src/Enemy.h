@@ -48,6 +48,9 @@ private:
     // 마지막으로 피해를 받은 공격 번호
     int lastHitAttackNumber = 0;
 
+    // 몬스터 피격 효과가 유지되는 시간
+    float hitTime = 0.0f;
+
     // 재시작 시 몬스터 위치
     float startX;
     float startY;

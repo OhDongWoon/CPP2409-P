@@ -27,6 +27,13 @@ void Enemy::Update(float deltaTime)
     {
         return;
     }
+    
+    // 피격 효과 시간 감소
+    if (hitTime > 0.0f)
+    {
+        hitTime -= deltaTime;
+    }
+
     if (movingRight)
     {
         x += moveSpeed * deltaTime;
@@ -76,6 +83,16 @@ void Enemy::Draw(Texture2D characters) const
 
     Rectangle body = GetBounds();
 
+    Color bodyColor = WHITE;
+    Color hpColor = DARKGRAY;
+
+    // 피격 상태일 때 색상 변경
+    if (hitTime > 0.0f)
+    {
+        bodyColor = GRAY;
+        hpColor = RED;
+    }
+
     // 몬스터 이미지 그리기
     DrawTexturePro(
         characters,
@@ -83,7 +100,7 @@ void Enemy::Draw(Texture2D characters) const
         body,
         {0, 0},
         0.0f,
-        WHITE);
+        bodyColor);
 
     // 몬스터 체력 표시
     DrawText(
@@ -91,61 +108,65 @@ void Enemy::Draw(Texture2D characters) const
         body.x,
         body.y - 20,
         18,
-        DARKGRAY);
-}
-
-Rectangle Enemy::GetBounds() const
-{
-    return {x, y, enemyWidth, enemyHeight};
-}
-
-int Enemy::GetContactDamage() const
-{
-    if (strong)
-    {
-        return 20;
+        hpColor);
     }
-    return 10;
-}
-
-bool Enemy::IsAlive() const
-{
-    return hp > 0;
-}
-
-void Enemy::TakeDamage(int amount, int attackNumber)
-{
-    // 죽었거나 같은 공격으로 이미 피해를 받았다면 종료
-    if (!IsAlive() || amount <= 0 ||
-        lastHitAttackNumber == attackNumber)
+    Rectangle Enemy::GetBounds() const
     {
-        return;
+        return {x, y, enemyWidth, enemyHeight};
     }
 
-    lastHitAttackNumber = attackNumber;
-    hp -= amount;
-
-    if (hp < 0)
+    int Enemy::GetContactDamage() const
     {
-        hp = 0;
+        if (strong)
+        {
+            return 20;
+        }
+        return 10;
     }
-}
 
-// 게임 재시작 시 몬스터 위치 체력 초기화
-// 몬스터의 위치와 체력을 초기화한다.
-void Enemy::Reset()
-{
-    x = startX;
-    y = startY;
-    movingRight = true;
-    lastHitAttackNumber = 0;
+    bool Enemy::IsAlive() const
+    {
+        return hp > 0;
+    }
 
-    if (strong)
+    void Enemy::TakeDamage(int amount, int attackNumber)
     {
-        hp = 60;
+        // 죽었거나 같은 공격으로 이미 피해를 받았다면 종료
+        if (!IsAlive() || amount <= 0 ||
+            lastHitAttackNumber == attackNumber)
+        {
+            return;
+        }
+
+        lastHitAttackNumber = attackNumber;
+        hp -= amount;
+
+        // 공격을 받으면 0.15초 동안 피격 효과 적용
+        hitTime = 0.15f;
+
+        if (hp < 0)
+        {
+            hp = 0;
+        }
     }
-    else
+
+    // 게임 재시작 시 몬스터 위치 체력 초기화
+    // 몬스터의 위치와 체력을 초기화한다.
+    void Enemy::Reset()
     {
-        hp = 30;
+        x = startX;
+        y = startY;
+        movingRight = true;
+        lastHitAttackNumber = 0;
+
+        hitTime = 0.0f;
+
+        if (strong)
+        {
+            hp = 60;
+        }
+        else
+        {
+            hp = 30;
+        }
     }
-}
