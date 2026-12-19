@@ -186,6 +186,24 @@ int main()
         }
 
         DrawRectangleRec(exitBounds, exitColor);
+        // 출구 테두리
+        DrawRectangleLinesEx(exitBounds, 4.0f, DARKBROWN);
+
+        // 문의 안쪽 테두리
+        Rectangle doorPanel = {
+            exitBounds.x + 7,
+            exitBounds.y + 7,
+            exitBounds.width - 14,
+            exitBounds.height - 14};
+
+        DrawRectangleLinesEx(doorPanel, 2.0f, DARKGRAY);
+
+        // 문 손잡이
+        DrawCircle(
+            exitBounds.x + 37,
+            exitBounds.y + 42,
+            4,
+            GOLD);
 
         DrawText(
             "EXIT",
@@ -196,7 +214,28 @@ int main()
 
         if (!player.HasKey())
         {
-            DrawRectangleRec(keyBounds, YELLOW);
+            // 열쇠의 둥근 손잡이
+            DrawRing(
+                {keyBounds.x + 7, keyBounds.y + 8},
+                3.0f, 7.0f,
+                0, 360, 24, GOLD);
+
+            // 열쇠 몸통
+            Rectangle keyBody = {
+                keyBounds.x + 7,
+                keyBounds.y + 6,
+                17, 5};
+
+            DrawRectangleRec(keyBody, GOLD);
+
+            // 열쇠 이빨
+            DrawRectangle(keyBounds.x + 15,
+                          keyBounds.y + 10,
+                          4, 6, GOLD);
+
+            DrawRectangle(keyBounds.x + 21,
+                          keyBounds.y + 10,
+                          3, 8, GOLD);
 
             DrawText(
                 "KEY",

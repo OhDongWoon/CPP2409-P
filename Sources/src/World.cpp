@@ -5,10 +5,10 @@ namespace // namespace{} : 이 안에서 만든 이름은 .cpp 파일 전용으�
 {
     // x좌표, y좌표, 너비, 높이
     const Rectangle surfaces[] = {
-        {220, 340, 150, 18}, // 첫 번째 발판
-        {420, 310, 150, 18}, // 두 번째 발판
-        {0, 440, 1920, 100}, // 바닥 (맵 크기를 확장하기 위함)
-        {700, 380, 50, 60}, // 회색 장애물
+        {220, 340, 150, 18},  // 첫 번째 발판
+        {420, 310, 150, 18},  // 두 번째 발판
+        {0, 440, 1920, 100},  // 바닥 (맵 크기를 확장하기 위함)
+        {700, 380, 50, 60},   // 회색 장애물
         {1050, 345, 150, 18}, // 오른쪽 구간 첫 번째 발판
         {1300, 345, 150, 18}, // 오른쪽 구간 두 번째 발판 : 처음에 1240이었는데 캐릭터와 겹쳐 떨어지지 않는 문제 발생 -> 1300으로 수정
     };
@@ -16,22 +16,71 @@ namespace // namespace{} : 이 안에서 만든 이름은 .cpp 파일 전용으�
 
 void World::Draw() const
 {
-    DrawRectangleRec(surfaces[2], DARKGREEN); // 바닥
-    DrawRectangleRec(surfaces[0], BROWN);     // 첫 번째 발판
-    DrawRectangleRec(surfaces[1], BROWN);     // 두 번째 발판
-    DrawRectangleRec(surfaces[4], BROWN);     // 오른쪽 구간 첫 번째 발판
-    DrawRectangleRec(surfaces[5], BROWN);     // 오른쪽 구간 두 번째 발판
-    DrawRectangleRec(surfaces[3], DARKGRAY); // 장애물
+    // 구름
+    for (int i = 0; i < 6; i++)
+    {
+        int x = 150 + i * 330;
+        int y = 100 + (i % 3) * 50;
 
+        DrawCircle(x, y, 25, WHITE);
+        DrawCircle(x + 30, y - 15, 35, WHITE);
+        DrawCircle(x + 65, y, 25, WHITE);
+        DrawRectangle(x, y, 65, 25, WHITE);
+    }
+
+    // 바닥 흙
+    DrawRectangleRec(surfaces[2], BROWN);
+
+    // 바닥 잔디
+    DrawRectangle(0, 440, 1920, 15, DARKGREEN);
+    DrawRectangle(0, 440, 1920, 7, LIME);
+
+    // 흙 무늬
+    for (int i = 0; i < 48; i++)
+    {
+        DrawRectangle(i * 40, 470, 12, 8, DARKBROWN);
+        DrawRectangle(i * 40 + 20, 505, 12, 8, DARKBROWN);
+    }
+
+    // 발판 번호
+    int platformIndex[] = {0, 1, 4, 5};
+
+    // 발판 그리기
+    for (int i = 0; i < 4; i++)
+    {
+        Rectangle platform = surfaces[platformIndex[i]];
+
+        DrawRectangleRec(platform, BROWN);
+
+        DrawRectangleLinesEx(platform, 2.0f, DARKBROWN);
+
+        Rectangle grass = {
+            platform.x,
+            platform.y,
+            platform.width,
+            6.0f};
+
+        DrawRectangleRec(grass, LIME);
+    }
+
+    // 돌 장애물
+    Rectangle stone = surfaces[3];
+
+    DrawRectangleRec(stone, GRAY);
+    DrawRectangleLinesEx(stone, 3.0f, DARKGRAY);
+
+    // 돌의 표면 무늬
+    DrawRectangle(708, 390, 15, 6, LIGHTGRAY);
+    DrawRectangle(730, 410, 10, 8, DARKGRAY);
 }
 
 bool World::FindLandingY(float left, float right,
                          float oldFeetY, float newFeetY,
-                         float& landingY) const
+                         float &landingY) const
 {
     bool found = false;
 
-    for (const Rectangle& surface : surfaces)
+    for (const Rectangle &surface : surfaces)
     {
         // 캐릭터와 지형이 가로로 겹치는지 확인
         bool overlapsX = right > surface.x && left < surface.x + surface.width;
@@ -40,7 +89,8 @@ bool World::FindLandingY(float left, float right,
         bool crossesTop = oldFeetY <= surface.y && newFeetY >= surface.y;
 
         // 여러 지형을 지나쳤다면 먼저 닿는 위쪽 지형을 선택
-        if (overlapsX && crossesTop && (!found || surface.y < landingY)) {
+        if (overlapsX && crossesTop && (!found || surface.y < landingY))
+        {
             landingY = surface.y;
             found = true;
         }
@@ -54,7 +104,7 @@ float World::ResolvePlayerX(float oldX, float newX, float y,
 {
     float resolvedX = newX;
 
-    for (const Rectangle& surface : surfaces)
+    for (const Rectangle &surface : surfaces)
     {
         const float surfaceRight = surface.x + surface.width;
         const float surfaceBottom = surface.y + surface.height;
@@ -82,15 +132,14 @@ float World::ResolvePlayerX(float oldX, float newX, float y,
     return resolvedX;
 }
 
-
 // 밑면 충돌 함수
 bool World::FindCeilingY(float left, float right,
                          float oldHeadY, float newHeadY,
-                         float& ceilingY) const
+                         float &ceilingY) const
 {
     bool found = false;
 
-    for (const Rectangle& surface : surfaces)
+    for (const Rectangle &surface : surfaces)
     {
         const float surfaceBottom = surface.y + surface.height;
 
@@ -113,6 +162,7 @@ bool World::FindCeilingY(float left, float right,
     return found;
 }
 
-float World::GetWidth() const{
+float World::GetWidth() const
+{
     return surfaces[2].width;
 }

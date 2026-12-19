@@ -142,8 +142,11 @@ void Player::Draw(Texture2D characters) const
     }
 
     // 공격 표시
+    // 공격 이펙트 표시
     if (IsAttacking())
     {
+        Rectangle attack = GetAttackBounds();
+
         Color attackColor = YELLOW;
 
         if (specialAttack)
@@ -151,7 +154,45 @@ void Player::Draw(Texture2D characters) const
             attackColor = ORANGE;
         }
 
-        DrawRectangleRec(GetAttackBounds(), attackColor);
+        // 공격 영역을 20줄로 나누어 초승달 모양 구현
+        float lineHeight = attack.height / 20.0f;
+
+        for (int i = 0; i < 20; i++)
+        {
+            float t = (i - 9.5f) / 10.0f;
+
+            // 위아래로 갈수록 좁아지는 곡선
+            float curve = 1.0f - t * t;
+
+            float width = attack.width * 0.25f * curve;
+            float x = attack.x + attack.width * curve - width;
+            float y = attack.y + i * lineHeight;
+
+            // 왼쪽 공격 시 좌우 반전
+            if (!attackFacingRight)
+            {
+                x = attack.x + attack.width * (1.0f - curve);
+            }
+
+            Rectangle slash = {x, y, width, lineHeight};
+            DrawRectangleRec(slash, attackColor);
+
+            // 특수 공격은 안쪽에 노란색 검격 추가
+            if (specialAttack)
+            {
+                float innerX = attack.x + attack.width * 0.45f * curve;
+
+                if (!attackFacingRight)
+                {
+                    innerX = attack.x + attack.width - attack.width * 0.45f * curve - width * 0.6f;
+                }
+
+                Rectangle innerSlash = {
+                    innerX, y, width * 0.6f, lineHeight};
+
+                DrawRectangleRec(innerSlash, YELLOW);
+            }
+        }
     }
 }
 
